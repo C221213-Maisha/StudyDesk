@@ -1,0 +1,32 @@
+{% extends "base_app.html" %}
+{% block title %}My Quizzes | Study Desk{% endblock %}
+{% block content %}
+<div class="main__header">
+    <div>
+        <div class="eyebrow"><i data-lucide="brain"></i> AI QUIZZES</div>
+        <h1>My quizzes</h1>
+    </div>
+    <a href="{% url 'study_repository:home' %}" class="btn btn-ghost"><i data-lucide="folder-open"></i> Back to repository</a>
+</div>
+
+{% if quizzes %}
+<div class="stack">
+    {% for quiz in quizzes %}
+    <a href="{% url 'quiz:take' quiz.id %}" class="index-card row-between" style="text-decoration:none; padding:16px 18px;">
+        <div>
+            <h3 style="font-size:1rem; margin-bottom:4px;">{{ quiz.title }}</h3>
+            <span class="muted mono">{{ quiz.question_count }} questions &middot; generated {{ quiz.created_at|date:"M j, Y" }}</span>
+        </div>
+        <span class="badge">Take quiz <i data-lucide="arrow-right"></i></span>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="icon"><i data-lucide="brain"></i></div>
+    <h3>No quizzes yet</h3>
+    <p style="margin:0;">Open a PDF in your Study Repository and generate one to test yourself.</p>
+    <div style="margin-top:16px;"><a href="{% url 'study_repository:home' %}" class="btn btn-primary"><i data-lucide="folder-open"></i> Go to repository</a></div>
+</div>
+{% endif %}
+{% endblock %}

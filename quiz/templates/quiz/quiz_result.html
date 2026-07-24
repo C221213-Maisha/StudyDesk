@@ -1,0 +1,80 @@
+{% extends "base_app.html" %}
+{% block title %}Results | {{ quiz.title }}{% endblock %}
+{% block extra_css %}
+<style>
+  .q-block { padding: 20px 22px; }
+  .q-block + .q-block { margin-top: 16px; }
+  .q-block h3 { font-size: 1rem; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .choice-result {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border: 1px solid var(--rule); border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+  }
+  .choice-result svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .choice-result.correct { background: var(--success-soft); border-color: #cdeadc; color: var(--success); }
+  .choice-result.wrong-pick { background: var(--danger-soft); border-color: #f0c9c5; color: var(--danger); }
+  .choice-result .choice-text { color: var(--ink); }
+  .score-banner {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 26px; margin-bottom: 22px;
+    flex-wrap: wrap; gap: 16px;
+  }
+  .score-banner .row { gap: 16px; }
+  .score-banner .score-icon {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent-ink);
+    display: flex; align-items: center; justify-content: center;
+    animation: popCheck 0.5s var(--ease-spring) both;
+  }
+  .score-banner .score-icon svg { width: 26px; height: 26px; }
+  .score-banner .big { font-family: var(--font-display); font-size: 2.4rem; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="main__header">
+    <div>
+        <div class="eyebrow"><i data-lucide="brain"></i> RESULTS</div>
+        <h1>{{ quiz.title }}</h1>
+    </div>
+    <a href="{% url 'quiz:list' %}" class="btn btn-ghost">All quizzes</a>
+</div>
+
+<div class="index-card score-banner">
+    <div class="row">
+        <span class="score-icon"><i data-lucide="award"></i></span>
+        <div>
+            <div class="eyebrow mono">SCORE</div>
+            <div class="big">{{ score }} / {{ total }}</div>
+        </div>
+    </div>
+    <a href="{% url 'quiz:take' quiz.id %}" class="btn btn-primary"><i data-lucide="rotate-ccw"></i> Retake quiz</a>
+</div>
+
+<div class="stack">
+    {% for r in results %}
+    <div class="index-card q-block">
+        <h3>
+            {{ forloop.counter }}. {{ r.question.text }}
+            {% if r.is_correct %}<span class="badge badge-success"><i data-lucide="check"></i> Correct</span>{% else %}<span class="badge badge-danger"><i data-lucide="x"></i> Incorrect</span>{% endif %}
+        </h3>
+        {% for choice in r.question.choices.all %}
+        <div class="choice-result {% if choice.is_correct %}correct{% elif choice.id == r.selected_id %}wrong-pick{% endif %}">
+            {% if choice.is_correct %}
+                <i data-lucide="check-circle"></i>
+            {% elif choice.id == r.selected_id %}
+                <i data-lucide="x-circle"></i>
+            {% else %}
+                <i data-lucide="circle"></i>
+            {% endif %}
+            <span class="choice-text">{{ choice.text }}</span>
+            {% if choice.is_correct %}
+                <span class="muted mono">correct answer</span>
+            {% elif choice.id == r.selected_id %}
+                <span class="muted mono">your answer</span>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

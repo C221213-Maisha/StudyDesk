@@ -1,0 +1,69 @@
+{% extends "base_public.html" %}
+{% block title %}Log in | Study Desk{% endblock %}
+{% block extra_css %}
+<style>
+  .auth-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--paper);
+    padding: 24px;
+  }
+  .auth-card {
+    width: 100%;
+    max-width: 400px;
+    background: var(--paper-raised);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--margin);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    padding: 36px 32px;
+    animation: fadeInUp 0.5s var(--ease) both;
+  }
+  .auth-icon {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent-ink);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 16px;
+  }
+  .auth-icon svg { width: 22px; height: 22px; }
+  .auth-card .eyebrow { margin-bottom: 6px; }
+  .auth-card h1 { font-size: 1.6rem; margin-bottom: 24px; }
+  .auth-foot { text-align: center; margin-top: 18px; font-size: 0.88rem; color: var(--ink-soft); }
+</style>
+{% endblock %}
+{% block body %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-icon"><i data-lucide="log-in"></i></div>
+    <div class="eyebrow mono">WELCOME BACK</div>
+    <h1>Log in to Study Desk</h1>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-info">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+    {% if error %}
+      <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="{% url 'login' %}">
+        {% csrf_token %}
+        <div class="field">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required autofocus>
+        </div>
+        <div class="field">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+        </div>
+        <input type="hidden" name="next" value="{{ request.GET.next }}">
+        <button type="submit" class="btn btn-primary btn-block"><i data-lucide="log-in"></i> Log in</button>
+    </form>
+
+    <p class="auth-foot">Don't have an account? <a href="{% url 'signup' %}">Sign up</a></p>
+  </div>
+</div>
+{% endblock %}

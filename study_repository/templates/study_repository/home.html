@@ -1,0 +1,190 @@
+{% extends "base_app.html" %}
+{% load repo_extras %}
+{% block title %}Study Repository | Study Desk{% endblock %}
+{% block extra_css %}
+<style>
+  .drop-zone {
+    border: 2px dashed var(--rule-strong);
+    border-radius: var(--radius);
+    padding: 34px 20px;
+    text-align: center;
+    color: var(--ink-faint);
+    transition: border-color 0.2s var(--ease), background 0.2s var(--ease), transform 0.2s var(--ease);
+    margin-bottom: 22px;
+  }
+  .drop-zone .drop-icon { margin-bottom: 8px; color: var(--ink-faint); transition: color 0.2s var(--ease), transform 0.2s var(--ease); }
+  .drop-zone .drop-icon svg { width: 28px; height: 28px; }
+  .drop-zone.dragover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); transform: scale(1.01); }
+  .drop-zone.dragover .drop-icon { color: var(--accent); transform: translateY(-3px); }
+  .drop-zone strong { color: var(--ink); }
+
+  .item-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 14px;
+  }
+  .item-card {
+    background: var(--paper-raised);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+  }
+  .item-card .icon { margin-bottom: 8px; display: block; color: var(--accent); }
+  .item-card .icon svg { width: 26px; height: 26px; }
+  .item-card .name { font-weight: 600; font-size: 0.92rem; display: block; word-break: break-word; margin-bottom: 2px; }
+  .item-card .name-link { text-decoration: none; color: var(--ink); }
+  .item-card .meta { font-size: 0.76rem; color: var(--ink-faint); }
+  .item-card .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .item-card .actions form { display: inline; }
+  .item-card .actions svg, .actions button svg { width: 14px; height: 14px; }
+
+  /* Modal, fades and scales in rather than snapping open */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(27,35,64,0.45);
+    display: flex; align-items: center; justify-content: center; z-index: 50; padding: 20px;
+    opacity: 0; pointer-events: none;
+    transition: opacity var(--dur) var(--ease);
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: auto; }
+  .modal-box {
+    background: var(--paper-raised); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg); padding: 28px; width: 100%; max-width: 380px;
+    transform: scale(0.94) translateY(8px);
+    transition: transform var(--dur) var(--ease-spring);
+  }
+  .modal-overlay.open .modal-box { transform: scale(1) translateY(0); }
+  .modal-box h3 { margin-bottom: 16px; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="main__header">
+    <div>
+        <div class="eyebrow"><i data-lucide="folder-open"></i> REPOSITORY</div>
+        <h1>Study Repository</h1>
+    </div>
+    <div class="row">
+        <a href="{% url 'quiz:list' %}" class="btn btn-ghost"><i data-lucide="brain"></i> My quizzes</a>
+        <button type="button" class="btn btn-ghost" onclick="openModal('folder-modal')"><i data-lucide="folder-plus"></i> New folder</button>
+        <button type="button" class="btn btn-primary" onclick="document.getElementById('upload-input').click()"><i data-lucide="upload"></i> Upload file</button>
+    </div>
+</div>
+
+<!-- Breadcrumbs -->
+<div class="breadcrumbs">
+    <a href="{% url 'study_repository:home' %}">Study Repository</a>
+    {% for crumb in breadcrumbs %}
+        <span class="sep">/</span>
+        {% if forloop.last %}
+            <span class="current">{{ crumb.name }}</span>
+        {% else %}
+            <a href="{% url 'study_repository:home' crumb.id %}">{{ crumb.name }}</a>
+        {% endif %}
+    {% endfor %}
+</div>
+
+<!-- Hidden upload form, triggered by the button/drag-drop above -->
+<form id="upload-form" method="post" enctype="multipart/form-data"
+      action="{% if current_folder %}{% url 'study_repository:upload_file' parent_id=current_folder.id %}{% else %}{% url 'study_repository:upload_file' parent_id=0 %}{% endif %}"
+      style="display:none;">
+    {% csrf_token %}
+    <input id="upload-input" type="file" name="file" onchange="document.getElementById('upload-form').submit()">
+</form>
+
+<div class="drop-zone" id="drop-zone">
+    <div class="drop-icon"><i data-lucide="upload-cloud"></i></div>
+    Drag and drop a file here, or use <strong>Upload file</strong> above.
+</div>
+
+{% if not folders and not files %}
+    <div class="empty-state">
+        <div class="icon"><i data-lucide="folder-open"></i></div>
+        <h3>This folder is empty</h3>
+        <p style="margin:0;">Create a subfolder or upload your first file.</p>
+    </div>
+{% else %}
+<div class="item-grid">
+    {% for folder in folders %}
+    <div class="item-card">
+        <span class="icon"><i data-lucide="folder"></i></span>
+        <a class="name name-link" href="{% url 'study_repository:home' folder.id %}">{{ folder.name }}</a>
+        <span class="meta">Folder</span>
+        <div class="actions">
+            <a href="{% url 'study_repository:edit_folder' folder.id %}" class="btn btn-ghost btn-sm"><i data-lucide="pencil"></i> Rename</a>
+            <a href="{% url 'study_repository:delete_folder' folder.id %}" class="btn btn-danger btn-sm"><i data-lucide="trash-2"></i> Delete</a>
+        </div>
+    </div>
+    {% endfor %}
+
+    {% for file in files %}
+    <div class="item-card">
+        <span class="icon"><i data-lucide="file-text"></i></span>
+        <span class="name">{{ file.name }}</span>
+        <span class="meta">{{ file.file.size|filesize }} &middot; {{ file.uploaded_at|date:"M j, Y" }}</span>
+        <div class="actions">
+            <a href="{{ file.file.url }}" class="btn btn-ghost btn-sm" download><i data-lucide="download"></i> Download</a>
+            {% if file.name|is_pdf %}
+            <form method="post" action="{% url 'quiz:generate' file.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary btn-sm"><i data-lucide="sparkles"></i> Generate quiz</button>
+            </form>
+            {% endif %}
+            <form method="post" action="{% url 'study_repository:delete_file' file.id %}" onsubmit="return confirm('Delete this file?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm"><i data-lucide="trash-2"></i> Delete</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- New folder modal -->
+<div class="modal-overlay" id="folder-modal">
+    <div class="modal-box">
+        <h3>New folder</h3>
+        <form method="post" action="{% if current_folder %}{% url 'study_repository:create_folder' parent_id=current_folder.id %}{% else %}{% url 'study_repository:create_folder' parent_id=0 %}{% endif %}">
+            {% csrf_token %}
+            <div class="field">
+                <label for="{{ folder_form.name.id_for_label }}">Folder name</label>
+                {{ folder_form.name }}
+            </div>
+            <div class="modal-actions">
+                <button type="submit" class="btn btn-primary">Create</button>
+                <button type="button" class="btn btn-ghost" onclick="closeModal('folder-modal')">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    const dropZone = document.getElementById('drop-zone');
+    const uploadInput = document.getElementById('upload-input');
+    const uploadForm = document.getElementById('upload-form');
+
+    ['dragenter', 'dragover'].forEach(evt => {
+        dropZone.addEventListener(evt, e => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+    });
+    ['dragleave', 'drop'].forEach(evt => {
+        dropZone.addEventListener(evt, e => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+        });
+    });
+    dropZone.addEventListener('drop', e => {
+        if (e.dataTransfer.files.length) {
+            uploadInput.files = e.dataTransfer.files;
+            uploadForm.submit();
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Study Desk{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="app-shell">
+
+        <div class="topbar">
+            <button type="button" class="icon-btn" id="sidebarToggle" aria-label="Open menu">
+                <i data-lucide="menu"></i>
+            </button>
+            <span class="topbar__brand">Study<span>Desk</span></span>
+        </div>
+
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar__brand">Study<span>Desk</span></div>
+            <nav>
+                <a class="nav-link {% if active_nav == 'dashboard' %}active{% endif %}" href="{% url 'index' %}">
+                    <i data-lucide="layout-dashboard"></i> Dashboard
+                </a>
+                <a class="nav-link {% if active_nav == 'schedule' %}active{% endif %}" href="{% url 'class-schedule' %}">
+                    <i data-lucide="calendar-days"></i> Class Schedule
+                </a>
+                <a class="nav-link {% if active_nav == 'repository' %}active{% endif %}" href="{% url 'study_repository:home' %}">
+                    <i data-lucide="folder-open"></i> Study Repository
+                </a>
+                <a class="nav-link {% if active_nav == 'goals' %}active{% endif %}" href="{% url 'goal_list' %}">
+                    <i data-lucide="target"></i> Goals
+                </a>
+                <a class="nav-link {% if active_nav == 'tips' %}active{% endif %}" href="{% url 'time_and_study_methods' %}">
+                    <i data-lucide="lightbulb"></i> Study Tips
+                </a>
+            </nav>
+            <div class="sidebar__footer">
+                <div class="sidebar__user">
+                    <span class="sidebar__avatar">{{ request.user.name|first|upper }}</span>
+                    <span>Signed in as<br><strong style="color:#fff">{{ request.user.name }}</strong></span>
+                </div>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-ghost btn-sm btn-block" style="color:#fff;border-color:rgba(255,255,255,0.2);">
+                        <i data-lucide="log-out"></i> Log out
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <main class="main">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert {% if message.tags == 'error' %}alert-error{% elif message.tags == 'success' %}alert-success{% else %}alert-info{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        lucide.createIcons();
+
+        (function () {
+            var sidebar = document.getElementById('sidebar');
+            var backdrop = document.getElementById('sidebarBackdrop');
+            var toggle = document.getElementById('sidebarToggle');
+
+            function closeSidebar() {
+                sidebar.classList.remove('is-open');
+                backdrop.classList.remove('is-open');
+            }
+
+            if (toggle) {
+                toggle.addEventListener('click', function () {
+                    sidebar.classList.toggle('is-open');
+                    backdrop.classList.toggle('is-open');
+                });
+            }
+            if (backdrop) { backdrop.addEventListener('click', closeSidebar); }
+            document.querySelectorAll('.sidebar a.nav-link').forEach(function (link) {
+                link.addEventListener('click', closeSidebar);
+            });
+        })();
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

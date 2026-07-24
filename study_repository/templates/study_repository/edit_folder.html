@@ -1,0 +1,28 @@
+{% extends "base_app.html" %}
+{% block title %}Rename folder | Study Desk{% endblock %}
+{% block content %}
+<div class="main__header">
+    <div>
+        <div class="eyebrow"><i data-lucide="folder-open"></i> REPOSITORY</div>
+        <h1>Rename folder</h1>
+    </div>
+</div>
+
+<div class="card" style="max-width:420px;">
+    <form method="post">
+        {% csrf_token %}
+        <div class="field">
+            <label for="{{ form.name.id_for_label }}">Folder name</label>
+            {{ form.name }}
+        </div>
+        <div class="row">
+            <button type="submit" class="btn btn-primary"><i data-lucide="check"></i> Save</button>
+            {% if folder.parent %}
+                <a href="{% url 'study_repository:home' folder.parent.id %}" class="btn btn-ghost">Cancel</a>
+            {% else %}
+                <a href="{% url 'study_repository:home' %}" class="btn btn-ghost">Cancel</a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+{% endblock %}

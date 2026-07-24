@@ -1,0 +1,224 @@
+{% extends "base_public.html" %}
+{% block title %}Study Desk, stay on top of your semester{% endblock %}
+{% block extra_css %}
+<style>
+  .hero {
+    background: var(--ink);
+    background-image: linear-gradient(165deg, var(--ink-2), var(--ink) 65%);
+    color: #fff;
+    padding: 90px 24px 190px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: -1px;
+    height: 4px;
+    background: var(--margin);
+  }
+  .hero .eyebrow { color: #a9b0ff; margin-bottom: 14px; justify-content: center; }
+  .hero .eyebrow svg { color: var(--margin); }
+  .hero h1 {
+    color: #fff;
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    max-width: 760px;
+    margin: 0 auto 18px;
+    animation: fadeInUp 0.7s var(--ease) both;
+  }
+  .hero p {
+    color: rgba(255,255,255,0.72);
+    max-width: 560px;
+    margin: 0 auto 34px;
+    font-size: 1.08rem;
+    animation: fadeInUp 0.7s var(--ease) 0.1s both;
+  }
+  .hero-actions {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    animation: fadeInUp 0.7s var(--ease) 0.2s both;
+  }
+  .hero .btn-primary { padding: 12px 26px; }
+  .hero .btn-ghost { color: #fff; border-color: rgba(255,255,255,0.3); }
+  .hero .btn-ghost:hover { background: rgba(255,255,255,0.1); }
+
+  /* ---- Signature: floating desk artifacts ---- */
+  .desk-artifacts {
+    position: relative;
+    max-width: 720px;
+    height: 170px;
+    margin: 56px auto 0;
+    animation: fadeIn 1s var(--ease) 0.4s both;
+  }
+  .desk-card {
+    position: absolute;
+    background: var(--paper-raised);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-lg);
+    padding: 14px 16px;
+    text-align: left;
+    width: 210px;
+    animation: floatY 6s ease-in-out infinite;
+  }
+  .desk-card .label {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+  .desk-card .label svg { width: 12px; height: 12px; color: var(--margin); }
+  .desk-card .title { color: var(--ink); font-weight: 600; font-size: 0.92rem; margin-bottom: 2px; }
+  .desk-card .meta { color: var(--ink-soft); font-size: 0.8rem; }
+
+  .desk-card--schedule {
+    left: 4%;
+    top: 6px;
+    --tilt: -6deg;
+    transform: rotate(var(--tilt));
+    animation-delay: 0s;
+  }
+  .desk-card--folder {
+    left: 50%;
+    top: 40px;
+    margin-left: -105px;
+    --tilt: 3deg;
+    transform: rotate(var(--tilt));
+    animation-delay: 1.3s;
+    z-index: 2;
+  }
+  .desk-card--goal {
+    right: 2%;
+    top: 0;
+    --tilt: 5deg;
+    transform: rotate(var(--tilt));
+    animation-delay: 0.6s;
+  }
+  .desk-card--goal .progress-track { margin-top: 8px; }
+
+  .features {
+    max-width: 1080px;
+    margin: -56px auto 0;
+    padding: 0 24px 80px;
+    position: relative;
+    z-index: 2;
+  }
+  .features .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 18px;
+  }
+  .feature-card {
+    background: var(--paper-raised);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--margin);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 26px 22px;
+  }
+  .feature-card .eyebrow { margin-bottom: 10px; }
+  .feature-card .eyebrow svg { width: 16px; height: 16px; }
+  .feature-card h3 { font-size: 1.15rem; margin-bottom: 8px; }
+  .feature-card p { font-size: 0.92rem; margin: 0; }
+
+  footer.site-footer {
+    text-align: center;
+    padding: 28px 24px;
+    color: var(--ink-faint);
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 720px) {
+    .desk-artifacts { display: none; }
+    .hero { padding: 70px 20px 110px; }
+    .features { margin-top: -40px; }
+  }
+</style>
+{% endblock %}
+{% block body %}
+
+<header class="hero">
+    <div class="eyebrow mono"><i data-lucide="pencil-line"></i> FOR STUDENTS, BY A STUDENT</div>
+    <h1>One desk for your classes, files, and goals.</h1>
+    <p>Study Desk keeps your class schedule, course materials, and semester goals in a single organized place, so nothing slips through the cracks.</p>
+    <div class="hero-actions">
+        <a href="{% url 'login' %}" class="btn btn-primary">Log in</a>
+        <a href="{% url 'signup' %}" class="btn btn-ghost">Create an account</a>
+    </div>
+
+    <div class="desk-artifacts" aria-hidden="true">
+        <div class="desk-card desk-card--schedule">
+            <div class="label"><i data-lucide="calendar-days"></i> Monday, 10:00</div>
+            <div class="title">Data Structures</div>
+            <div class="meta">Room 4B, Prof. Rahman</div>
+        </div>
+        <div class="desk-card desk-card--folder">
+            <div class="label"><i data-lucide="folder-open"></i> Repository</div>
+            <div class="title">Semester Notes</div>
+            <div class="meta">12 files, updated today</div>
+        </div>
+        <div class="desk-card desk-card--goal">
+            <div class="label"><i data-lucide="target"></i> Goal</div>
+            <div class="title">Thesis draft</div>
+            <div class="progress-track"><div class="progress-fill" style="width:72%"></div></div>
+        </div>
+    </div>
+</header>
+
+<section class="features">
+    <div class="grid">
+        <div class="feature-card reveal">
+            <span class="eyebrow mono"><i data-lucide="calendar-days"></i> SCHEDULE</span>
+            <h3>Class Schedule</h3>
+            <p>Log your weekly classes by day and time slot, and see the whole week at a glance.</p>
+        </div>
+        <div class="feature-card reveal">
+            <span class="eyebrow mono"><i data-lucide="folder-open"></i> REPOSITORY</span>
+            <h3>Study Repository</h3>
+            <p>Upload notes and slides into folders, and generate an AI quiz from any PDF to test yourself.</p>
+        </div>
+        <div class="feature-card reveal">
+            <span class="eyebrow mono"><i data-lucide="target"></i> GOALS</span>
+            <h3>Goal Tracking</h3>
+            <p>Set deadlines for assignments and projects, and track your completion progress over time.</p>
+        </div>
+        <div class="feature-card reveal">
+            <span class="eyebrow mono"><i data-lucide="lightbulb"></i> TECHNIQUES</span>
+            <h3>Study Tips</h3>
+            <p>A short reference on time management and study methods worth trying this semester.</p>
+        </div>
+    </div>
+</section>
+
+<footer class="site-footer">2026 Study Desk. Built as a training project.</footer>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+    (function () {
+        var items = document.querySelectorAll('.reveal');
+        if (!('IntersectionObserver' in window) || items.length === 0) {
+            items.forEach(function (el) { el.classList.add('is-visible'); });
+            return;
+        }
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry, i) {
+                if (entry.isIntersecting) {
+                    setTimeout(function () {
+                        entry.target.classList.add('is-visible');
+                    }, i * 90);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.15 });
+        items.forEach(function (el) { observer.observe(el); });
+    })();
+</script>
+{% endblock %}

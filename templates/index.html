@@ -1,0 +1,33 @@
+{% extends "base_app.html" %}
+{% block title %}Dashboard | Study Desk{% endblock %}
+{% block content %}
+<div class="main__header">
+    <div>
+        <div class="eyebrow">DASHBOARD</div>
+        <h1>Welcome back, {{ request.user.name }}</h1>
+    </div>
+</div>
+
+<div class="card-grid">
+    <a href="{% url 'class-schedule' %}" class="index-card" style="text-decoration:none; animation: fadeInUp 0.5s var(--ease) 0.02s both;">
+        <span class="eyebrow mono"><i data-lucide="calendar-days"></i> SCHEDULE</span>
+        <h3 style="margin-top:8px;">Class Schedule</h3>
+        <p style="margin:0;">Add classes and view your week.</p>
+    </a>
+    <a href="{% url 'study_repository:home' %}" class="index-card" style="text-decoration:none; animation: fadeInUp 0.5s var(--ease) 0.08s both;">
+        <span class="eyebrow mono"><i data-lucide="folder-open"></i> REPOSITORY</span>
+        <h3 style="margin-top:8px;">Study Repository</h3>
+        <p style="margin:0;">Organize files, generate AI quizzes.</p>
+    </a>
+    <a href="{% url 'goal_list' %}" class="index-card" style="text-decoration:none; animation: fadeInUp 0.5s var(--ease) 0.14s both;">
+        <span class="eyebrow mono"><i data-lucide="target"></i> GOALS</span>
+        <h3 style="margin-top:8px;">Goal Tracking</h3>
+        <p style="margin:0;">Set deadlines and track progress.</p>
+    </a>
+    <a href="{% url 'time_and_study_methods' %}" class="index-card" style="text-decoration:none; animation: fadeInUp 0.5s var(--ease) 0.2s both;">
+        <span class="eyebrow mono"><i data-lucide="lightbulb"></i> TECHNIQUES</span>
+        <h3 style="margin-top:8px;">Study Tips</h3>
+        <p style="margin:0;">Time management worth trying.</p>
+    </a>
+</div>
+{% endblock %}
