@@ -1,0 +1,69 @@
+{% extends "base_app.html" %}
+{% block title %}Your Schedule | Study Desk{% endblock %}
+{% block extra_css %}
+<style>
+  .schedule-table { width: 100%; border-collapse: collapse; }
+  .schedule-table th {
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--rule-strong);
+  }
+  .schedule-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.92rem;
+  }
+  .schedule-table tr { animation: fadeInUp 0.4s var(--ease) both; }
+  .schedule-table tr:hover td { background: var(--paper); }
+</style>
+{% endblock %}
+{% block content %}
+<div class="main__header">
+    <div>
+        <div class="eyebrow"><i data-lucide="calendar-days"></i> SCHEDULE</div>
+        <h1>{{ request.user.name }}'s weekly classes</h1>
+    </div>
+    <a href="{% url 'class-schedule' %}" class="btn btn-primary"><i data-lucide="plus"></i> Add class</a>
+</div>
+
+{% if schedules %}
+<div class="card" style="padding:0; overflow:auto;">
+    <table class="schedule-table">
+        <thead>
+            <tr>
+                <th>Day</th>
+                <th>Slot</th>
+                <th>Course</th>
+                <th>Teacher</th>
+                <th>Time</th>
+                <th>Room</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for schedule in schedules %}
+            <tr style="animation-delay: {% widthratio forloop.counter0 1 40 %}ms;">
+                <td>{{ schedule.day }}</td>
+                <td><span class="badge">{{ schedule.slot }}</span></td>
+                <td>{{ schedule.course_name }}</td>
+                <td>{{ schedule.teacher_name }}</td>
+                <td class="mono">{{ schedule.class_time }}</td>
+                <td>{{ schedule.classroom_number }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="icon"><i data-lucide="calendar-days"></i></div>
+    <h3>No classes added yet</h3>
+    <p style="margin:0;">Add your first class to build your weekly schedule.</p>
+    <div style="margin-top:16px;"><a href="{% url 'class-schedule' %}" class="btn btn-primary"><i data-lucide="plus"></i> Add a class</a></div>
+</div>
+{% endif %}
+{% endblock %}

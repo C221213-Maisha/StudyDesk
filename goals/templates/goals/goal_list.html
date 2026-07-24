@@ -1,0 +1,115 @@
+{% extends "base_app.html" %}
+{% block title %}Goals | Study Desk{% endblock %}
+{% block extra_css %}
+<style>
+  .goal-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 18px;
+    transition: opacity 0.3s var(--ease);
+  }
+  .goal-row + .goal-row { margin-top: 12px; }
+  .goal-row.completed { opacity: 0.6; }
+  .goal-row.completed h3 { text-decoration: line-through; }
+  .goal-check {
+    width: 20px; height: 20px; margin-top: 3px; accent-color: var(--success);
+    cursor: pointer;
+  }
+  .goal-check.just-checked { animation: popCheck 0.4s var(--ease-spring); }
+  .goal-body { flex: 1; min-width: 0; }
+  .goal-body h3 { font-size: 1.05rem; margin-bottom: 4px; transition: color 0.2s var(--ease); }
+  .goal-body p { margin: 0 0 6px; font-size: 0.92rem; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="main__header">
+    <div>
+        <div class="eyebrow"><i data-lucide="target"></i> GOALS</div>
+        <h1>Goal Tracking</h1>
+    </div>
+    <a href="{% url 'create_goal' %}" class="btn btn-primary"><i data-lucide="plus"></i> New goal</a>
+</div>
+
+{% if total_goals == 0 %}
+    <div class="empty-state">
+        <div class="icon"><i data-lucide="target"></i></div>
+        <h3>No goals yet</h3>
+        <p style="margin:0;">Create your first goal to start tracking progress.</p>
+        <div style="margin-top:16px;"><a href="{% url 'create_goal' %}" class="btn btn-primary"><i data-lucide="plus"></i> Create a goal</a></div>
+    </div>
+{% else %}
+    <div class="card" style="margin-bottom:22px;">
+        <div class="row-between" style="margin-bottom:10px;">
+            <span class="eyebrow mono">OVERALL PROGRESS</span>
+            <span class="mono" id="progress-label" style="font-size:0.85rem; color:var(--ink-soft);">{{ progress_percentage }}% complete</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width: {{ progress_percentage }}%;"></div></div>
+    </div>
+
+    <div class="stack">
+        {% for goal in goals %}
+            <div class="index-card goal-row {% if goal.completed %}completed{% endif %}">
+                <input type="checkbox" class="goal-check" data-id="{{ goal.id }}" {% if goal.completed %}checked{% endif %}>
+                <div class="goal-body">
+                    <h3>{{ goal.title }}</h3>
+                    <p>{{ goal.description }}</p>
+                    <span class="badge mono">DUE {{ goal.due_date }}</span>
+                </div>
+                <form action="{% url 'delete_goal' goal.id %}" method="post" onsubmit="return confirm('Delete this goal?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm"><i data-lucide="trash-2"></i> Delete</button>
+                </form>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+{% endblock %}
+{% block extra_js %}
+<script>
+    function getCookie(name) {
+        const value = `; ${document.cookie}`;
+        const parts = value.split(`; ${name}=`);
+        if (parts.length === 2) return parts.pop().split(';').shift();
+    }
+
+    function updateProgress() {
+        const rows = document.querySelectorAll('.goal-row');
+        const completed = document.querySelectorAll('.goal-row.completed').length;
+        const total = rows.length;
+        const pct = total ? Math.round((completed / total) * 100) : 0;
+        const fill = document.getElementById('progress-fill');
+        const label = document.getElementById('progress-label');
+        if (fill) fill.style.width = pct + '%';
+        if (label) label.textContent = pct + '% complete';
+    }
+
+    document.querySelectorAll('.goal-check').forEach(checkbox => {
+        checkbox.addEventListener('change', function () {
+            const goalId = this.getAttribute('data-id');
+            const row = this.closest('.goal-row');
+            const nowCompleted = this.checked;
+
+            row.classList.toggle('completed', nowCompleted);
+            if (nowCompleted) {
+                this.classList.add('just-checked');
+                setTimeout(() => this.classList.remove('just-checked'), 400);
+            }
+            updateProgress();
+
+            fetch(`/goals/toggle/${goalId}/`, {
+                method: 'POST',
+                headers: { 'X-CSRFToken': getCookie('csrftoken') },
+            }).then(response => {
+                if (!response.ok) throw new Error('toggle failed');
+            }).catch(() => {
+                // Revert on failure so the UI never lies about saved state
+                this.checked = !nowCompleted;
+                row.classList.toggle('completed', !nowCompleted);
+                updateProgress();
+            });
+        });
+    });
+</script>
+{% endblock %}

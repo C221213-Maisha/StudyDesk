@@ -1,0 +1,33 @@
+{% extends "base_app.html" %}
+{% block title %}New goal | Study Desk{% endblock %}
+{% block content %}
+<div class="main__header">
+    <div>
+        <div class="eyebrow"><i data-lucide="target"></i> GOALS</div>
+        <h1>Create a new goal</h1>
+    </div>
+    <a href="{% url 'goal_list' %}" class="btn btn-ghost">Back to goals</a>
+</div>
+
+<div class="card" style="max-width:520px;">
+    <form method="post">
+        {% csrf_token %}
+        <div class="field">
+            <label for="{{ form.title.id_for_label }}">Title</label>
+            {{ form.title }}
+            {{ form.title.errors }}
+        </div>
+        <div class="field">
+            <label for="{{ form.description.id_for_label }}">Description</label>
+            {{ form.description }}
+            {{ form.description.errors }}
+        </div>
+        <div class="field">
+            <label for="{{ form.due_date.id_for_label }}">Due date</label>
+            {{ form.due_date }}
+            {{ form.due_date.errors }}
+        </div>
+        <button type="submit" class="btn btn-primary btn-block"><i data-lucide="target"></i> Create goal</button>
+    </form>
+</div>
+{% endblock %}

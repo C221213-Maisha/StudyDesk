@@ -1,0 +1,48 @@
+{% extends "base_app.html" %}
+{% block title %}Class Schedule | Study Desk{% endblock %}
+{% block content %}
+<div class="main__header">
+    <div>
+        <div class="eyebrow"><i data-lucide="calendar-days"></i> SCHEDULE</div>
+        <h1>Add a class</h1>
+    </div>
+    <a href="{% url 'see-schedule' %}" class="btn btn-ghost"><i data-lucide="table"></i> View full schedule</a>
+</div>
+
+<div class="card" style="max-width:560px;">
+    <form method="POST">
+        {% csrf_token %}
+        <div class="field">
+            <label for="{{ form.day.id_for_label }}">Day</label>
+            {{ form.day }}
+            {{ form.day.errors }}
+        </div>
+        <div class="field">
+            <label for="{{ form.slot.id_for_label }}">Slot</label>
+            {{ form.slot }}
+            {{ form.slot.errors }}
+        </div>
+        <div class="field">
+            <label for="{{ form.course_name.id_for_label }}">Course name</label>
+            {{ form.course_name }}
+            {{ form.course_name.errors }}
+        </div>
+        <div class="field">
+            <label for="{{ form.teacher_name.id_for_label }}">Teacher name</label>
+            {{ form.teacher_name }}
+            {{ form.teacher_name.errors }}
+        </div>
+        <div class="field">
+            <label for="{{ form.class_time.id_for_label }}">Class time</label>
+            {{ form.class_time }}
+            {{ form.class_time.errors }}
+        </div>
+        <div class="field">
+            <label for="{{ form.classroom_number.id_for_label }}">Classroom number</label>
+            {{ form.classroom_number }}
+            {{ form.classroom_number.errors }}
+        </div>
+        <button type="submit" class="btn btn-primary btn-block"><i data-lucide="save"></i> Save class</button>
+    </form>
+</div>
+{% endblock %}
