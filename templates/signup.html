@@ -1,80 +1,46 @@
 {% extends "base_public.html" %}
-{% block title %}Sign up | Study Desk{% endblock %}
-{% block extra_css %}
-<style>
-  .auth-page {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--paper);
-    padding: 24px;
-  }
-  .auth-card {
-    width: 100%;
-    max-width: 420px;
-    background: var(--paper-raised);
-    border: 1px solid var(--rule);
-    border-left: 3px solid var(--margin);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-lg);
-    padding: 36px 32px;
-    animation: fadeInUp 0.5s var(--ease) both;
-  }
-  .auth-icon {
-    width: 44px; height: 44px; border-radius: 50%;
-    background: var(--accent-soft); color: var(--accent-ink);
-    display: flex; align-items: center; justify-content: center;
-    margin-bottom: 16px;
-  }
-  .auth-icon svg { width: 22px; height: 22px; }
-  .auth-card h1 { font-size: 1.6rem; margin-bottom: 24px; }
-  .auth-foot { text-align: center; margin-top: 18px; font-size: 0.88rem; color: var(--ink-soft); }
-  .field .errorlist { list-style: none; padding: 0; margin: 4px 0 0; color: var(--danger); font-size: 0.8rem; }
-</style>
-{% endblock %}
+{% load ui %}
+{% block title %}Create an account · StudyDesk{% endblock %}
 {% block body %}
-<div class="auth-page">
-  <div class="auth-card">
-    <div class="auth-icon"><i data-lucide="user-plus"></i></div>
-    <div class="eyebrow mono">GET STARTED</div>
-    <h1>Create your account</h1>
+<div class="auth-theme">{% theme_toggle %}</div>
+<main class="auth">
+    <a class="brand auth-brand" href="{% url 'index_before_login' %}">{% logo 34 %} StudyDesk</a>
+    <div class="panel auth-card">
+        <h1>Create your account</h1>
+        <p class="auth-sub">Free for students. It takes less than a minute.</p>
 
-    {% if messages %}
-      {% for message in messages %}
-        <div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">{{ message }}</div>
-      {% endfor %}
-    {% endif %}
-    {% if form.non_field_errors %}
-      <div class="alert alert-error">{{ form.non_field_errors }}</div>
-    {% endif %}
+        {% if form.non_field_errors %}
+            <div class="alert alert-error" role="alert">{% icon "alert" %}<span>{{ form.non_field_errors|join:" " }}</span></div>
+        {% elif form.errors %}
+            <div class="alert alert-error" role="alert">{% icon "alert" %}<span>Please fix the fields marked below.</span></div>
+        {% endif %}
+        {% for message in messages %}{% endfor %}{# the view's own error message is shown above instead #}
 
-    <form method="POST" action="{% url 'signup' %}">
-        {% csrf_token %}
-        <div class="field">
-            <label for="{{ form.name.id_for_label }}">Full name</label>
-            {{ form.name }}
-            {{ form.name.errors }}
-        </div>
-        <div class="field">
-            <label for="{{ form.email.id_for_label }}">Email</label>
-            {{ form.email }}
-            {{ form.email.errors }}
-        </div>
-        <div class="field">
-            <label for="{{ form.password.id_for_label }}">Password</label>
-            {{ form.password }}
-            {{ form.password.errors }}
-        </div>
-        <div class="field">
-            <label for="{{ form.confirm_password.id_for_label }}">Confirm password</label>
-            {{ form.confirm_password }}
-            {{ form.confirm_password.errors }}
-        </div>
-        <button type="submit" class="btn btn-primary btn-block"><i data-lucide="user-plus"></i> Sign up</button>
-    </form>
-
+        <form method="post" action="{% url 'signup' %}" novalidate>
+            {% csrf_token %}
+            <div class="field">
+                <label for="{{ form.name.id_for_label }}">Full name</label>
+                {{ form.name }}
+                {{ form.name.errors }}
+            </div>
+            <div class="field">
+                <label for="{{ form.email.id_for_label }}">Email</label>
+                {{ form.email }}
+                {{ form.email.errors }}
+            </div>
+            <div class="field">
+                <label for="{{ form.password.id_for_label }}">Password</label>
+                {{ form.password }}
+                {{ form.password.errors }}
+            </div>
+            <div class="field">
+                <label for="{{ form.confirm_password.id_for_label }}">Confirm password</label>
+                {{ form.confirm_password }}
+                {{ form.confirm_password.errors }}
+            </div>
+            <button type="submit" class="btn btn-primary btn-block btn-lg">Create account</button>
+        </form>
+    </div>
     <p class="auth-foot">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
-  </div>
-</div>
+</main>
 {% endblock %}

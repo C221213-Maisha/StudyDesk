@@ -1,23 +1,20 @@
 {% extends "base_app.html" %}
-{% block title %}Delete folder | Study Desk{% endblock %}
+{% load ui %}
+{% block title %}Delete folder · StudyDesk{% endblock %}
+{% block page_class %}page-narrow{% endblock %}
 {% block content %}
-<div class="main__header">
-    <div>
-        <div class="eyebrow"><i data-lucide="folder-open"></i> REPOSITORY</div>
-        <h1 class="row" style="gap:10px;"><i data-lucide="triangle-alert" style="color:var(--danger); width:26px; height:26px;"></i> Delete folder?</h1>
-    </div>
-</div>
+<nav class="crumbs" aria-label="Breadcrumb">
+    <a href="{% url 'study_repository:home' %}">Study files</a> {% icon "chevron-right" 15 %} <span class="here">Delete folder</span>
+</nav>
 
-<div class="card" style="max-width:480px;">
-    <p>Are you sure you want to delete <strong>{{ folder.name }}</strong>? This will also delete everything inside it. This can't be undone.</p>
-    <form method="post" class="row">
+<div class="panel panel-pad confirm" style="max-width:560px;">
+    <span class="confirm-icon">{% icon "alert" 22 %}</span>
+    <h1 style="font-size:1.3rem;">Delete "{{ folder.name }}"?</h1>
+    <p>This deletes the folder and everything inside it, including its files and any quizzes made from them. This cannot be undone.</p>
+    <form method="post" class="form-actions" style="justify-content:flex-start;">
         {% csrf_token %}
-        <button type="submit" class="btn btn-danger"><i data-lucide="trash-2"></i> Yes, delete it</button>
-        {% if folder.parent %}
-            <a href="{% url 'study_repository:home' folder.parent.id %}" class="btn btn-ghost">Cancel</a>
-        {% else %}
-            <a href="{% url 'study_repository:home' %}" class="btn btn-ghost">Cancel</a>
-        {% endif %}
+        <a href="{% if folder.parent %}{% url 'study_repository:home' folder.parent.id %}{% else %}{% url 'study_repository:home' %}{% endif %}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-danger">{% icon "trash" 16 %} Delete folder</button>
     </form>
 </div>
 {% endblock %}

@@ -16,9 +16,10 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import include, path
-from django.conf import settings
-from django.conf.urls.static import static
 
+# Uploaded files are NOT served from /media/. They are only sent through
+# study_repository's "open" view, which checks that the file belongs to the
+# logged-in user. Do not add a /media/ mapping on the host either.
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('main.urls')),
@@ -27,4 +28,4 @@ urlpatterns = [
     path('schedule/', include('create_schedule.urls')),
     path('goals/', include('goals.urls')),
     path('quiz/', include('quiz.urls')),
-]+ static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+]

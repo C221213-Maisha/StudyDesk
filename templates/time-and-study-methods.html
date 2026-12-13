@@ -1,89 +1,63 @@
 {% extends "base_app.html" %}
-{% block title %}Study Tips | Study Desk{% endblock %}
-{% block extra_css %}
-<style>
-  .tips-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 20px;
-    margin-top: 20px;
-  }
-  .tip-card { padding: 18px 20px; }
-  .tip-card summary {
-    cursor: pointer;
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    font-weight: 600;
-    list-style: none;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .tip-card summary::-webkit-details-marker { display: none; }
-  .tip-card summary .chevron { color: var(--margin); transition: transform 0.25s var(--ease); flex-shrink: 0; }
-  .tip-card summary .chevron svg { width: 18px; height: 18px; }
-  .tip-card[open] summary .chevron { transform: rotate(180deg); }
-  .tip-card .lead { margin: 8px 0 0; }
-  .tip-card .detail { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule); font-size: 0.9rem; }
-  .section-heading { display: flex; align-items: center; gap: 8px; }
-  .section-heading svg { width: 18px; height: 18px; color: var(--margin); }
-</style>
-{% endblock %}
+{% load ui %}
+{% block title %}Study methods · StudyDesk{% endblock %}
 {% block content %}
-<div class="main__header">
+<div class="page-head">
     <div>
-        <div class="eyebrow"><i data-lucide="lightbulb"></i> RESOURCES</div>
-        <h1>Study Tips</h1>
+        <h1>Study methods</h1>
+        <p>Proven ways to plan your time and remember more of what you study. Try one this week.</p>
     </div>
 </div>
-<p style="max-width:640px;">A short reference on time management and study techniques. Expand any card for the full explanation.</p>
 
-<h2 class="section-heading" style="font-size:1.1rem; margin-top:28px;"><i data-lucide="clock"></i> Time management</h2>
-<div class="tips-grid">
-    <details class="index-card tip-card">
-        <summary>Pomodoro Technique <span class="chevron"><i data-lucide="chevron-down"></i></span></summary>
-        <p class="lead">Study for 25 minutes, then take a 5-minute break.</p>
-        <div class="detail">Work for 25 minutes, then rest for 5. After four rounds, take a longer 15 to 30 minute break. Keeps focus high and prevents burnout.</div>
-    </details>
-    <details class="index-card tip-card">
-        <summary>Eisenhower Matrix <span class="chevron"><i data-lucide="chevron-down"></i></span></summary>
-        <p class="lead">Prioritize tasks by urgency and importance.</p>
-        <div class="detail">Sort tasks into four quadrants: urgent &amp; important, important but not urgent, urgent but not important, and neither. Focus on the first, schedule the second, delegate the third, drop the fourth.</div>
-    </details>
-    <details class="index-card tip-card">
-        <summary>Time Blocking <span class="chevron"><i data-lucide="chevron-down"></i></span></summary>
-        <p class="lead">Dedicate fixed blocks of your day to specific tasks.</p>
-        <div class="detail">Assign each task a defined slot in your calendar rather than working from an open-ended list. Reduces context-switching and protects focus time.</div>
-    </details>
-    <details class="index-card tip-card">
-        <summary>80/20 Rule <span class="chevron"><i data-lucide="chevron-down"></i></span></summary>
-        <p class="lead">Focus on the 20% of effort that drives 80% of results.</p>
-        <div class="detail">Also called the Pareto Principle. Identify the few high-impact tasks in your workload and prioritize them over low-value busywork.</div>
-    </details>
-</div>
+<section class="method-section" aria-labelledby="time-title">
+    <h2 id="time-title" class="section-title">{% icon "clock" 20 %} Planning your time</h2>
+    <div class="methods">
+        <article class="panel method">
+            <h3>Pomodoro Technique</h3>
+            <p class="method-lead">Study for 25 minutes, then take a 5-minute break.</p>
+            <p>After four rounds, take a longer break of 15 to 30 minutes. Short, fixed sessions keep your focus high and stop you from burning out.</p>
+        </article>
+        <article class="panel method">
+            <h3>Eisenhower Matrix</h3>
+            <p class="method-lead">Sort tasks by how urgent and how important they are.</p>
+            <p>Do what is urgent and important first. Schedule what is important but not urgent. Hand off what is urgent but not important, and drop the rest.</p>
+        </article>
+        <article class="panel method">
+            <h3>Time Blocking</h3>
+            <p class="method-lead">Give each task its own slot in your day.</p>
+            <p>Plan your day as blocks in a calendar instead of working from an open list. You switch between tasks less and protect time for deep work.</p>
+        </article>
+        <article class="panel method">
+            <h3>The 80/20 Rule</h3>
+            <p class="method-lead">Spend most effort on the few tasks that matter most.</p>
+            <p>Often a small part of your work gives most of the result. Find those tasks first and do them before the busywork.</p>
+        </article>
+    </div>
+</section>
 
-<h2 class="section-heading" style="font-size:1.1rem; margin-top:32px;"><i data-lucide="brain"></i> Study techniques</h2>
-<div class="tips-grid">
-    <details class="index-card tip-card">
-        <summary>Active Recall <span class="chevron"><i data-lucide="chevron-down"></i></span></summary>
-        <p class="lead">Test yourself instead of re-reading notes.</p>
-        <div class="detail">Actively retrieving information from memory (flashcards, practice questions) strengthens retention far more than passive re-reading.</div>
-    </details>
-    <details class="index-card tip-card">
-        <summary>Feynman Technique <span class="chevron"><i data-lucide="chevron-down"></i></span></summary>
-        <p class="lead">Explain the concept in plain language, as if teaching someone else.</p>
-        <div class="detail">Write or say the explanation in simple terms. Wherever you struggle or reach for jargon, that's the gap in your understanding to go back and fix.</div>
-    </details>
-    <details class="index-card tip-card">
-        <summary>Spaced Repetition <span class="chevron"><i data-lucide="chevron-down"></i></span></summary>
-        <p class="lead">Review material at increasing intervals.</p>
-        <div class="detail">Revisit a topic shortly after learning it, then again after a longer gap, then longer still. Matches how memory consolidation actually works.</div>
-    </details>
-    <details class="index-card tip-card">
-        <summary>SQ3R Method <span class="chevron"><i data-lucide="chevron-down"></i></span></summary>
-        <p class="lead">Survey, Question, Read, Recite, Review.</p>
-        <div class="detail">Skim first for structure, form questions, read actively for answers, recite the material in your own words, then review periodically.</div>
-    </details>
-</div>
+<section class="method-section" aria-labelledby="study-title">
+    <h2 id="study-title" class="section-title">{% icon "brain" 20 %} Remembering what you study</h2>
+    <div class="methods">
+        <article class="panel method">
+            <h3>Active Recall</h3>
+            <p class="method-lead">Test yourself instead of re-reading your notes.</p>
+            <p>Pulling an answer out of memory, with flashcards or practice questions, makes it stick far better than reading it again. StudyDesk's quizzes are made for this.</p>
+        </article>
+        <article class="panel method">
+            <h3>Feynman Technique</h3>
+            <p class="method-lead">Explain the topic in simple words, as if teaching a friend.</p>
+            <p>Wherever you get stuck or reach for jargon, you have found a gap in your understanding. Go back to the material and fill it.</p>
+        </article>
+        <article class="panel method">
+            <h3>Spaced Repetition</h3>
+            <p class="method-lead">Review a topic again after longer and longer gaps.</p>
+            <p>Look at it again the next day, then a few days later, then a week later. Each review takes less time and the memory lasts longer.</p>
+        </article>
+        <article class="panel method">
+            <h3>SQ3R Method</h3>
+            <p class="method-lead">Survey, Question, Read, Recite, Review.</p>
+            <p>Skim a chapter to see its shape, turn headings into questions, read to answer them, say the answers in your own words, then review later.</p>
+        </article>
+    </div>
+</section>
 {% endblock %}

@@ -169,3 +169,6 @@ EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
 
 AUTH_USER_MODEL = 'users.User'
+
+# Where @login_required sends people who are not logged in (the page they wanted is kept as ?next=)
+LOGIN_URL = 'login'

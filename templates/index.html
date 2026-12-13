@@ -1,33 +1,129 @@
 {% extends "base_app.html" %}
-{% block title %}Dashboard | Study Desk{% endblock %}
+{% load ui %}
+{% block title %}Dashboard · StudyDesk{% endblock %}
 {% block content %}
-<div class="main__header">
+<div class="page-head">
     <div>
-        <div class="eyebrow">DASHBOARD</div>
-        <h1>Welcome back, {{ request.user.name }}</h1>
+        <h1>Good to see you, {{ request.user.name }}</h1>
+        <p>{{ today|date:"l, j F Y" }}</p>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'create_goal' %}" class="btn btn-secondary">{% icon "plus" %} New goal</a>
+        <a href="{% url 'class-schedule' %}" class="btn btn-primary">{% icon "plus" %} Add class</a>
     </div>
 </div>
 
-<div class="card-grid">
-    <a href="{% url 'class-schedule' %}" class="index-card" style="text-decoration:none; animation: fadeInUp 0.5s var(--ease) 0.02s both;">
-        <span class="eyebrow mono"><i data-lucide="calendar-days"></i> SCHEDULE</span>
-        <h3 style="margin-top:8px;">Class Schedule</h3>
-        <p style="margin:0;">Add classes and view your week.</p>
-    </a>
-    <a href="{% url 'study_repository:home' %}" class="index-card" style="text-decoration:none; animation: fadeInUp 0.5s var(--ease) 0.08s both;">
-        <span class="eyebrow mono"><i data-lucide="folder-open"></i> REPOSITORY</span>
-        <h3 style="margin-top:8px;">Study Repository</h3>
-        <p style="margin:0;">Organize files, generate AI quizzes.</p>
-    </a>
-    <a href="{% url 'goal_list' %}" class="index-card" style="text-decoration:none; animation: fadeInUp 0.5s var(--ease) 0.14s both;">
-        <span class="eyebrow mono"><i data-lucide="target"></i> GOALS</span>
-        <h3 style="margin-top:8px;">Goal Tracking</h3>
-        <p style="margin:0;">Set deadlines and track progress.</p>
-    </a>
-    <a href="{% url 'time_and_study_methods' %}" class="index-card" style="text-decoration:none; animation: fadeInUp 0.5s var(--ease) 0.2s both;">
-        <span class="eyebrow mono"><i data-lucide="lightbulb"></i> TECHNIQUES</span>
-        <h3 style="margin-top:8px;">Study Tips</h3>
-        <p style="margin:0;">Time management worth trying.</p>
-    </a>
+<div class="stats">
+    <div class="panel stat">
+        <div class="stat-label">{% icon "calendar" 16 %} Classes a week</div>
+        <div class="stat-value">{{ class_count }}</div>
+    </div>
+    <div class="panel stat">
+        <div class="stat-label">{% icon "target" 16 %} Open goals</div>
+        <div class="stat-value">{{ open_goal_count }}{% if overdue_count %} <small>{{ overdue_count }} overdue</small>{% endif %}</div>
+    </div>
+    <div class="panel stat">
+        <div class="stat-label">{% icon "folder" 16 %} Study files</div>
+        <div class="stat-value">{{ file_count }}</div>
+    </div>
+    <div class="panel stat">
+        <div class="stat-label">{% icon "quiz" 16 %} Quizzes</div>
+        <div class="stat-value">{{ quiz_count }}</div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="stack">
+        <section class="panel" aria-labelledby="today-title">
+            <div class="panel-head">
+                <h2 id="today-title">Today's classes</h2>
+                <a href="{% url 'see-schedule' %}">Full week</a>
+            </div>
+            {% if todays_classes %}
+            <ul class="list">
+                {% for c in todays_classes %}
+                <li class="list-row">
+                    <span class="time">{{ c.class_time|hm }}</span>
+                    <div class="grow">
+                        <span class="list-title">{{ c.course_name }}</span>
+                        <div class="list-meta">
+                            <span>{% icon "map-pin" 15 %} Room {{ c.classroom_number }}</span>
+                            <span>{% icon "user" 15 %} {{ c.teacher_name }}</span>
+                        </div>
+                    </div>
+                    <span class="badge">{{ c.slot }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="empty">
+                <span class="empty-icon">{% icon "calendar" 22 %}</span>
+                <h3>No classes today</h3>
+                <p>Use the free time to review your notes or get ahead on a goal.</p>
+            </div>
+            {% endif %}
+        </section>
+
+        <section class="panel" aria-labelledby="files-title">
+            <div class="panel-head">
+                <h2 id="files-title">Recent files</h2>
+                <a href="{% url 'study_repository:home' %}">All files</a>
+            </div>
+            {% if recent_files %}
+            <ul class="list">
+                {% for f in recent_files %}
+                <li class="list-row">
+                    <span class="file-icon">{% icon "file-text" 20 %}</span>
+                    <div class="grow">
+                        <span class="list-title">{{ f.name }}</span>
+                        <div class="list-meta">
+                            <span>{% if f.folder %}{{ f.folder.name }}{% else %}Study files{% endif %}</span>
+                            <span>Added {{ f.uploaded_at|date:"j M" }}</span>
+                        </div>
+                    </div>
+                    <a class="btn btn-quiet btn-sm" href="{% if f.folder %}{% url 'study_repository:home' f.folder.id %}{% else %}{% url 'study_repository:home' %}{% endif %}">Open folder</a>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="empty">
+                <span class="empty-icon">{% icon "upload" 22 %}</span>
+                <h3>No files yet</h3>
+                <p>Upload lecture notes and slides to keep them in one place.</p>
+                <a href="{% url 'study_repository:home' %}" class="btn btn-secondary">Go to study files</a>
+            </div>
+            {% endif %}
+        </section>
+    </div>
+
+    <section class="panel" aria-labelledby="goals-title">
+        <div class="panel-head">
+            <h2 id="goals-title">Coming up</h2>
+            <a href="{% url 'goal_list' %}">All goals</a>
+        </div>
+        {% if upcoming_goals %}
+        <div class="panel-pad" style="padding-bottom:6px;">
+            <div class="row-between"><span class="label">Goals completed</span><span class="list-meta" style="margin:0;">{{ goal_progress }}%</span></div>
+            <div class="progress" style="margin-top:8px;"><span style="width:{{ goal_progress }}%"></span></div>
+        </div>
+        <ul class="list">
+            {% for g in upcoming_goals %}
+            <li class="list-row" style="align-items:flex-start;">
+                <div class="grow">
+                    <span class="list-title">{{ g.title }}</span>
+                    <div style="margin-top:6px;">{% due g.due_date %}</div>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="empty">
+            <span class="empty-icon">{% icon "target" 22 %}</span>
+            <h3>Nothing due</h3>
+            <p>Add assignments and exams as goals to see what is coming up.</p>
+            <a href="{% url 'create_goal' %}" class="btn btn-secondary">{% icon "plus" %} New goal</a>
+        </div>
+        {% endif %}
+    </section>
 </div>
 {% endblock %}

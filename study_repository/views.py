@@ -1,8 +1,33 @@
+import os
+
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
+from django.http import FileResponse, Http404
 from django.urls import reverse
 from .models import Folder, File
 from .forms import FolderForm, FileUploadForm
+
+# File types that are safe to show inside the browser. Anything else (for
+# example an uploaded .html or .svg file, which could run scripts on this
+# site) is always downloaded instead of opened.
+SAFE_TO_OPEN = {'.pdf', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.txt'}
+
+
+@login_required
+def open_file(request, file_id, download=False):
+    """Send an uploaded file, but only to the student who uploaded it."""
+    file_obj = get_object_or_404(File, id=file_id, owner=request.user)
+    if not file_obj.file:
+        raise Http404("This file is missing.")
+    try:
+        handle = file_obj.file.open('rb')
+    except (FileNotFoundError, OSError):
+        raise Http404("This file is missing.")
+    ext = os.path.splitext(file_obj.name)[1].lower()
+    as_attachment = download or ext not in SAFE_TO_OPEN
+    response = FileResponse(handle, as_attachment=as_attachment, filename=file_obj.name)
+    response['Cache-Control'] = 'private, no-store'
+    return response
 
 @login_required
 def study_repository(request, folder_id=None):

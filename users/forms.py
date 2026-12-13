@@ -18,6 +18,6 @@ class UserRegisterForm(forms.ModelForm):
         confirm_password = cleaned_data.get("confirm_password")
 
         if password != confirm_password:
-            raise forms.ValidationError("Passwords do not match!")
+            raise forms.ValidationError("The two passwords do not match. Please type them again.")
 
         return cleaned_data

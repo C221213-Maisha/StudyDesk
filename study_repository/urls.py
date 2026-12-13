@@ -11,4 +11,6 @@ urlpatterns = [
     path('edit-folder/<int:folder_id>/', views.edit_folder, name='edit_folder'),
     path('delete-folder/<int:folder_id>/', views.delete_folder, name='delete_folder'),
     path('delete_file/<int:file_id>/', views.delete_file, name='delete_file'),
+    path('file/<int:file_id>/', views.open_file, name='open_file'),
+    path('file/<int:file_id>/download/', views.open_file, {'download': True}, name='download_file'),
 ]
