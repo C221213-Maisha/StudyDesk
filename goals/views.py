@@ -6,7 +6,8 @@ from django.contrib import messages
 
 @login_required
 def goal_list(request):
-    goals = Goal.objects.filter(user=request.user)
+    # Unfinished goals first, soonest deadline on top
+    goals = Goal.objects.filter(user=request.user).order_by('completed', 'due_date')
     total_goals = goals.count()
     completed_goals = goals.filter(completed=True).count()
     progress_percentage = (completed_goals / total_goals * 100) if total_goals else 0
@@ -15,7 +16,7 @@ def goal_list(request):
     all_completed = total_goals > 0 and completed_goals == total_goals
 
     if all_completed:
-        messages.success(request, "🎉 Congratulations! You've completed all your goals! 🎉")
+        messages.success(request, "Well done. You have completed all your goals.")
         # Do not delete goals immediately; they'll remain visible until the next page load
 
     return render(request, 'goals/goal_list.html', {

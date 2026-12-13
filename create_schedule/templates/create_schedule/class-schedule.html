@@ -1,48 +1,60 @@
 {% extends "base_app.html" %}
-{% block title %}Class Schedule | Study Desk{% endblock %}
+{% load ui %}
+{% block title %}Add a class · StudyDesk{% endblock %}
+{% block page_class %}page-narrow{% endblock %}
 {% block content %}
-<div class="main__header">
+<nav class="crumbs" aria-label="Breadcrumb">
+    <a href="{% url 'see-schedule' %}">Class schedule</a> {% icon "chevron-right" 15 %} <span class="here">Add a class</span>
+</nav>
+<div class="page-head">
     <div>
-        <div class="eyebrow"><i data-lucide="calendar-days"></i> SCHEDULE</div>
         <h1>Add a class</h1>
+        <p>It will appear in your weekly schedule, and you will get a reminder before it starts.</p>
     </div>
-    <a href="{% url 'see-schedule' %}" class="btn btn-ghost"><i data-lucide="table"></i> View full schedule</a>
 </div>
 
-<div class="card" style="max-width:560px;">
-    <form method="POST">
-        {% csrf_token %}
+<form method="post" class="panel panel-pad" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-error">{% icon "alert" %}<span>{{ form.non_field_errors|join:" " }}</span></div>{% endif %}
+
+    <div class="field">
+        <label for="{{ form.course_name.id_for_label }}">Course name</label>
+        {{ form.course_name }}
+        {{ form.course_name.errors }}
+    </div>
+    <div class="field-row">
         <div class="field">
             <label for="{{ form.day.id_for_label }}">Day</label>
             {{ form.day }}
             {{ form.day.errors }}
         </div>
         <div class="field">
-            <label for="{{ form.slot.id_for_label }}">Slot</label>
+            <label for="{{ form.class_time.id_for_label }}">Start time</label>
+            {{ form.class_time }}
+            {{ form.class_time.errors }}
+        </div>
+    </div>
+    <div class="field-row">
+        <div class="field">
+            <label for="{{ form.slot.id_for_label }}">Part of the day</label>
             {{ form.slot }}
             {{ form.slot.errors }}
         </div>
         <div class="field">
-            <label for="{{ form.course_name.id_for_label }}">Course name</label>
-            {{ form.course_name }}
-            {{ form.course_name.errors }}
-        </div>
-        <div class="field">
-            <label for="{{ form.teacher_name.id_for_label }}">Teacher name</label>
-            {{ form.teacher_name }}
-            {{ form.teacher_name.errors }}
-        </div>
-        <div class="field">
-            <label for="{{ form.class_time.id_for_label }}">Class time</label>
-            {{ form.class_time }}
-            {{ form.class_time.errors }}
-        </div>
-        <div class="field">
-            <label for="{{ form.classroom_number.id_for_label }}">Classroom number</label>
+            <label for="{{ form.classroom_number.id_for_label }}">Room</label>
             {{ form.classroom_number }}
             {{ form.classroom_number.errors }}
         </div>
-        <button type="submit" class="btn btn-primary btn-block"><i data-lucide="save"></i> Save class</button>
-    </form>
-</div>
+    </div>
+    <div class="field">
+        <label for="{{ form.teacher_name.id_for_label }}">Teacher</label>
+        {{ form.teacher_name }}
+        {{ form.teacher_name.errors }}
+    </div>
+
+    <div class="form-actions">
+        <a href="{% url 'see-schedule' %}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">Save class</button>
+    </div>
+</form>
 {% endblock %}

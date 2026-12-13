@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="120" viewBox="0 0 560 120" role="img" aria-label="StudyDesk">
+<style>
+  .w{font:700 46px Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;letter-spacing:-1.6px;fill:#F0F2F5}
+  .s{font:500 16px Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#C3C9D4}
+  .page{animation:turn 4s ease-in-out infinite;transform-origin:16px 16px}
+  @keyframes turn{0%,70%,100%{transform:none}82%{transform:scaleX(.82)}}
+  @media (prefers-reduced-motion:reduce){.page{animation:none}}
+</style>
+<g transform="translate(18 18) scale(2.6)"><rect width="32" height="32" rx="8" fill="#1E4FD6"/><g class="page"><path d="M8 10.5c2.6-.9 5.3-.6 8 1.1v11c-2.7-1.7-5.4-2-8-1.1z" fill="#fff"/></g><path d="M24 10.5c-2.6-.9-5.3-.6-8 1.1v11c2.7-1.7 5.4-2 8-1.1z" fill="#C9D7FF"/></g>
+<text class="w" x="118" y="66">StudyDesk</text>
+<text class="s" x="120" y="94">Your whole semester, in one place.</text>
+</svg>

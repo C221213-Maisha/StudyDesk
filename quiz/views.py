@@ -45,7 +45,7 @@ def generate_quiz(request, file_id):
                     order=c_order,
                 )
 
-    messages.success(request, "Quiz generated! Good luck.")
+    messages.success(request, "Your quiz is ready. Good luck.")
     return redirect('quiz:take', quiz_id=quiz.id)
 
 
@@ -80,13 +80,13 @@ def take_quiz(request, quiz_id):
             'results': results,
             'score': score,
             'total': questions.count(),
-            'active_nav': 'repository',
+            'active_nav': 'quizzes',
         })
 
     return render(request, 'quiz/quiz_take.html', {
         'quiz': quiz,
         'questions': questions,
-        'active_nav': 'repository',
+        'active_nav': 'quizzes',
     })
 
 
@@ -95,5 +95,5 @@ def quiz_list(request):
     quizzes = Quiz.objects.filter(owner=request.user).select_related('file')
     return render(request, 'quiz/quiz_list.html', {
         'quizzes': quizzes,
-        'active_nav': 'repository',
+        'active_nav': 'quizzes',
     })

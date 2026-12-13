@@ -57,7 +57,12 @@ def see_schedule(request):
     # Fetch only schedules for the logged-in user
     schedules = ClassSchedule.objects.filter(user=request.user)
 
-    # Sort schedules by the custom day order (Friday to Thursday)
-    schedules = sorted(schedules, key=lambda x: DAYS_ORDER.get(x.day, 8))  # Default to 8 for invalid days
+    # Sort by the custom day order (Friday to Thursday), then by time within each day
+    schedules = sorted(schedules, key=lambda x: (DAYS_ORDER.get(x.day, 8), str(x.class_time)))  # 8 = invalid day
 
-    return render(request, 'create_schedule/see-schedule.html', {'schedules': schedules, 'active_nav': 'schedule'})
+    import datetime
+    return render(request, 'create_schedule/see-schedule.html', {
+        'schedules': schedules,
+        'today_name': datetime.date.today().strftime('%A'),
+        'active_nav': 'schedule',
+    })

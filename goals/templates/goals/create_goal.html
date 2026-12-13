@@ -1,33 +1,39 @@
 {% extends "base_app.html" %}
-{% block title %}New goal | Study Desk{% endblock %}
+{% load ui %}
+{% block title %}New goal · StudyDesk{% endblock %}
+{% block page_class %}page-narrow{% endblock %}
 {% block content %}
-<div class="main__header">
+<nav class="crumbs" aria-label="Breadcrumb">
+    <a href="{% url 'goal_list' %}">Goals</a> {% icon "chevron-right" 15 %} <span class="here">New goal</span>
+</nav>
+<div class="page-head">
     <div>
-        <div class="eyebrow"><i data-lucide="target"></i> GOALS</div>
-        <h1>Create a new goal</h1>
+        <h1>New goal</h1>
+        <p>An assignment, an exam or any task with a deadline.</p>
     </div>
-    <a href="{% url 'goal_list' %}" class="btn btn-ghost">Back to goals</a>
 </div>
 
-<div class="card" style="max-width:520px;">
-    <form method="post">
-        {% csrf_token %}
-        <div class="field">
-            <label for="{{ form.title.id_for_label }}">Title</label>
-            {{ form.title }}
-            {{ form.title.errors }}
-        </div>
-        <div class="field">
-            <label for="{{ form.description.id_for_label }}">Description</label>
-            {{ form.description }}
-            {{ form.description.errors }}
-        </div>
-        <div class="field">
-            <label for="{{ form.due_date.id_for_label }}">Due date</label>
-            {{ form.due_date }}
-            {{ form.due_date.errors }}
-        </div>
-        <button type="submit" class="btn btn-primary btn-block"><i data-lucide="target"></i> Create goal</button>
-    </form>
-</div>
+<form method="post" class="panel panel-pad" novalidate>
+    {% csrf_token %}
+    <div class="field">
+        <label for="{{ form.title.id_for_label }}">Title</label>
+        {{ form.title }}
+        {{ form.title.errors }}
+    </div>
+    <div class="field">
+        <label for="{{ form.description.id_for_label }}">Details</label>
+        {{ form.description }}
+        <p class="hint">What does finished look like?</p>
+        {{ form.description.errors }}
+    </div>
+    <div class="field" style="max-width:260px;">
+        <label for="{{ form.due_date.id_for_label }}">Due date</label>
+        {{ form.due_date }}
+        {{ form.due_date.errors }}
+    </div>
+    <div class="form-actions">
+        <a href="{% url 'goal_list' %}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">Save goal</button>
+    </div>
+</form>
 {% endblock %}

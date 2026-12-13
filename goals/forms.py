@@ -6,7 +6,7 @@ class GoalForm(forms.ModelForm):
         model = Goal
         fields = ['title', 'description', 'due_date']
         widgets = {
-            'title': forms.TextInput(attrs={'placeholder': 'e.g. Finish NEXARIS literature review'}),
-            'description': forms.Textarea(attrs={'rows': 4, 'placeholder': 'What does "done" look like for this goal?'}),
+            'title': forms.TextInput(attrs={'placeholder': 'For example: Submit the database assignment'}),
+            'description': forms.Textarea(attrs={'rows': 4, 'placeholder': 'For example: All five questions answered and uploaded to the portal'}),
             'due_date': forms.DateInput(attrs={'type': 'date'}),
         }

@@ -1,115 +1,94 @@
 {% extends "base_app.html" %}
-{% block title %}Goals | Study Desk{% endblock %}
-{% block extra_css %}
-<style>
-  .goal-row {
-    display: flex;
-    align-items: flex-start;
-    gap: 14px;
-    padding: 16px 18px;
-    transition: opacity 0.3s var(--ease);
-  }
-  .goal-row + .goal-row { margin-top: 12px; }
-  .goal-row.completed { opacity: 0.6; }
-  .goal-row.completed h3 { text-decoration: line-through; }
-  .goal-check {
-    width: 20px; height: 20px; margin-top: 3px; accent-color: var(--success);
-    cursor: pointer;
-  }
-  .goal-check.just-checked { animation: popCheck 0.4s var(--ease-spring); }
-  .goal-body { flex: 1; min-width: 0; }
-  .goal-body h3 { font-size: 1.05rem; margin-bottom: 4px; transition: color 0.2s var(--ease); }
-  .goal-body p { margin: 0 0 6px; font-size: 0.92rem; }
-</style>
-{% endblock %}
+{% load ui %}
+{% block title %}Goals · StudyDesk{% endblock %}
 {% block content %}
-<div class="main__header">
+<div class="page-head">
     <div>
-        <div class="eyebrow"><i data-lucide="target"></i> GOALS</div>
-        <h1>Goal Tracking</h1>
+        <h1>Goals</h1>
+        <p>Assignments, exams and anything else with a deadline. Tick a goal off when it is done.</p>
     </div>
-    <a href="{% url 'create_goal' %}" class="btn btn-primary"><i data-lucide="plus"></i> New goal</a>
+    <div class="page-actions">
+        <a href="{% url 'create_goal' %}" class="btn btn-primary">{% icon "plus" %} New goal</a>
+    </div>
 </div>
 
 {% if total_goals == 0 %}
-    <div class="empty-state">
-        <div class="icon"><i data-lucide="target"></i></div>
-        <h3>No goals yet</h3>
-        <p style="margin:0;">Create your first goal to start tracking progress.</p>
-        <div style="margin-top:16px;"><a href="{% url 'create_goal' %}" class="btn btn-primary"><i data-lucide="plus"></i> Create a goal</a></div>
-    </div>
+<div class="panel empty">
+    <span class="empty-icon">{% icon "target" 22 %}</span>
+    <h3>No goals yet</h3>
+    <p>Add your first assignment or exam to see your deadlines and progress in one place.</p>
+    <a href="{% url 'create_goal' %}" class="btn btn-primary">{% icon "plus" %} New goal</a>
+</div>
 {% else %}
-    <div class="card" style="margin-bottom:22px;">
-        <div class="row-between" style="margin-bottom:10px;">
-            <span class="eyebrow mono">OVERALL PROGRESS</span>
-            <span class="mono" id="progress-label" style="font-size:0.85rem; color:var(--ink-soft);">{{ progress_percentage }}% complete</span>
-        </div>
-        <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width: {{ progress_percentage }}%;"></div></div>
+<div class="panel panel-pad progress-panel">
+    <div class="row-between">
+        <span class="label">Progress</span>
+        <span class="list-meta" style="margin:0;" id="progress-label">{{ progress_percentage }}% complete</span>
     </div>
+    <div class="progress" style="margin-top:10px;"><span id="progress-fill" style="width:{{ progress_percentage }}%"></span></div>
+</div>
 
-    <div class="stack">
-        {% for goal in goals %}
-            <div class="index-card goal-row {% if goal.completed %}completed{% endif %}">
-                <input type="checkbox" class="goal-check" data-id="{{ goal.id }}" {% if goal.completed %}checked{% endif %}>
-                <div class="goal-body">
-                    <h3>{{ goal.title }}</h3>
-                    <p>{{ goal.description }}</p>
-                    <span class="badge mono">DUE {{ goal.due_date }}</span>
-                </div>
-                <form action="{% url 'delete_goal' goal.id %}" method="post" onsubmit="return confirm('Delete this goal?');">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-danger btn-sm"><i data-lucide="trash-2"></i> Delete</button>
-                </form>
+<ul class="panel list goal-list">
+    {% for goal in goals %}
+    <li class="list-row goal-row {% if goal.completed %}is-done{% endif %}">
+        <label class="goal-check">
+            <input type="checkbox" data-id="{{ goal.id }}" {% if goal.completed %}checked{% endif %}>
+            <span class="sr-only">Mark "{{ goal.title }}" as done</span>
+        </label>
+        <div class="grow">
+            <span class="list-title goal-title">{{ goal.title }}</span>
+            {% if goal.description %}<p class="goal-desc">{{ goal.description }}</p>{% endif %}
+            <div class="goal-due">
+                <span class="due-open">{% due goal.due_date %}</span>
+                <span class="due-done">{% due goal.due_date True %}</span>
+                <span class="list-meta" style="margin:0;">{{ goal.due_date|date:"D j M Y" }}</span>
             </div>
-        {% endfor %}
-    </div>
+        </div>
+        <form action="{% url 'delete_goal' goal.id %}" method="post" onsubmit="return confirm('Delete this goal? This cannot be undone.');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger-quiet btn-sm" aria-label="Delete {{ goal.title }}">{% icon "trash" 16 %} Delete</button>
+        </form>
+    </li>
+    {% endfor %}
+</ul>
 {% endif %}
-
 {% endblock %}
 {% block extra_js %}
 <script>
+(function () {
     function getCookie(name) {
-        const value = `; ${document.cookie}`;
-        const parts = value.split(`; ${name}=`);
-        if (parts.length === 2) return parts.pop().split(';').shift();
+        var m = document.cookie.match('(^|;)\\s*' + name + '=([^;]*)');
+        return m ? decodeURIComponent(m[2]) : '';
     }
-
     function updateProgress() {
-        const rows = document.querySelectorAll('.goal-row');
-        const completed = document.querySelectorAll('.goal-row.completed').length;
-        const total = rows.length;
-        const pct = total ? Math.round((completed / total) * 100) : 0;
-        const fill = document.getElementById('progress-fill');
-        const label = document.getElementById('progress-label');
-        if (fill) fill.style.width = pct + '%';
-        if (label) label.textContent = pct + '% complete';
+        var total = document.querySelectorAll('.goal-row').length;
+        var done = document.querySelectorAll('.goal-row.is-done').length;
+        var pct = total ? Math.round(done / total * 100) : 0;
+        var fill = document.getElementById('progress-fill');
+        var label = document.getElementById('progress-label');
+        if (fill) { fill.style.width = pct + '%'; }
+        if (label) { label.textContent = pct + '% complete'; }
     }
-
-    document.querySelectorAll('.goal-check').forEach(checkbox => {
-        checkbox.addEventListener('change', function () {
-            const goalId = this.getAttribute('data-id');
-            const row = this.closest('.goal-row');
-            const nowCompleted = this.checked;
-
-            row.classList.toggle('completed', nowCompleted);
-            if (nowCompleted) {
-                this.classList.add('just-checked');
-                setTimeout(() => this.classList.remove('just-checked'), 400);
-            }
+    document.querySelectorAll('.goal-check input').forEach(function (box) {
+        box.addEventListener('change', function () {
+            var row = box.closest('.goal-row');
+            var done = box.checked;
+            row.classList.toggle('is-done', done);
             updateProgress();
-
-            fetch(`/goals/toggle/${goalId}/`, {
+            fetch('/goals/toggle/' + box.getAttribute('data-id') + '/', {
                 method: 'POST',
-                headers: { 'X-CSRFToken': getCookie('csrftoken') },
-            }).then(response => {
-                if (!response.ok) throw new Error('toggle failed');
-            }).catch(() => {
-                // Revert on failure so the UI never lies about saved state
-                this.checked = !nowCompleted;
-                row.classList.toggle('completed', !nowCompleted);
+                headers: { 'X-CSRFToken': getCookie('csrftoken') }
+            }).then(function (r) {
+                if (!r.ok) { throw new Error('failed'); }
+            }).catch(function () {
+                // Put it back if saving failed, so the page never shows something that was not saved
+                box.checked = !done;
+                row.classList.toggle('is-done', !done);
                 updateProgress();
+                alert('That change could not be saved. Please try again.');
             });
         });
     });
+})();
 </script>
 {% endblock %}

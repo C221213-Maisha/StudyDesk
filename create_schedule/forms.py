@@ -20,7 +20,7 @@ class ClassScheduleForm(forms.Form):
 
     day = forms.ChoiceField(choices=DAY_CHOICES, widget=forms.Select(attrs={'class': 'form-control'}))
     slot = forms.ChoiceField(choices=SLOT_CHOICES, widget=forms.Select(attrs={'class': 'form-control'}))
-    course_name = forms.CharField(max_length=100, widget=forms.TextInput(attrs={'class': 'form-control'}))
-    teacher_name = forms.CharField(max_length=100, widget=forms.TextInput(attrs={'class': 'form-control'}))
+    course_name = forms.CharField(max_length=100, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'For example: Data Structures'}))
+    teacher_name = forms.CharField(max_length=100, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'For example: Dr. Rahman'}))
     class_time = forms.TimeField(widget=forms.TimeInput(attrs={'class': 'form-control', 'type': 'time'}))
-    classroom_number = forms.CharField(max_length=10, widget=forms.TextInput(attrs={'class': 'form-control'}))
+    classroom_number = forms.CharField(max_length=10, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'For example: 4B'}))

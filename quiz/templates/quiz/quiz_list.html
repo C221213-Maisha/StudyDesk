@@ -1,32 +1,39 @@
 {% extends "base_app.html" %}
-{% block title %}My Quizzes | Study Desk{% endblock %}
+{% load ui %}
+{% block title %}Quizzes · StudyDesk{% endblock %}
 {% block content %}
-<div class="main__header">
+<div class="page-head">
     <div>
-        <div class="eyebrow"><i data-lucide="brain"></i> AI QUIZZES</div>
-        <h1>My quizzes</h1>
+        <h1>Quizzes</h1>
+        <p>Practice quizzes made from your PDFs. Testing yourself is one of the best ways to remember what you read.</p>
     </div>
-    <a href="{% url 'study_repository:home' %}" class="btn btn-ghost"><i data-lucide="folder-open"></i> Back to repository</a>
+    <div class="page-actions">
+        <a href="{% url 'study_repository:home' %}" class="btn btn-secondary">{% icon "folder" %} Go to study files</a>
+    </div>
 </div>
 
 {% if quizzes %}
-<div class="stack">
+<ul class="panel list">
     {% for quiz in quizzes %}
-    <a href="{% url 'quiz:take' quiz.id %}" class="index-card row-between" style="text-decoration:none; padding:16px 18px;">
-        <div>
-            <h3 style="font-size:1rem; margin-bottom:4px;">{{ quiz.title }}</h3>
-            <span class="muted mono">{{ quiz.question_count }} questions &middot; generated {{ quiz.created_at|date:"M j, Y" }}</span>
+    <li class="list-row">
+        <span class="file-icon is-quiz">{% icon "quiz" 20 %}</span>
+        <div class="grow">
+            <a class="list-title" href="{% url 'quiz:take' quiz.id %}">{{ quiz.file.name }}</a>
+            <div class="list-meta">
+                <span>{{ quiz.question_count }} question{{ quiz.question_count|pluralize }}</span>
+                <span>Made {{ quiz.created_at|date:"j M Y" }}</span>
+            </div>
         </div>
-        <span class="badge">Take quiz <i data-lucide="arrow-right"></i></span>
-    </a>
+        <a href="{% url 'quiz:take' quiz.id %}" class="btn btn-secondary btn-sm">Start {% icon "arrow-right" 16 %}</a>
+    </li>
     {% endfor %}
-</div>
+</ul>
 {% else %}
-<div class="empty-state">
-    <div class="icon"><i data-lucide="brain"></i></div>
+<div class="panel empty">
+    <span class="empty-icon">{% icon "quiz" 22 %}</span>
     <h3>No quizzes yet</h3>
-    <p style="margin:0;">Open a PDF in your Study Repository and generate one to test yourself.</p>
-    <div style="margin-top:16px;"><a href="{% url 'study_repository:home' %}" class="btn btn-primary"><i data-lucide="folder-open"></i> Go to repository</a></div>
+    <p>Open your study files and choose "Make a quiz" next to any PDF. You get five questions about it.</p>
+    <a href="{% url 'study_repository:home' %}" class="btn btn-primary">{% icon "folder" %} Go to study files</a>
 </div>
 {% endif %}
 {% endblock %}
