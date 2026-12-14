@@ -20,7 +20,7 @@ MARK = ('<rect width="32" height="32" rx="8" fill="#1E4FD6"/>'
 
 # ---------- Logo header ----------
 for name, ink, sub in [("light", "#101828", "#475467"), ("dark", "#F0F2F5", "#C3C9D4")]:
-    save(f"logo-{name}.svg", f'''<svg xmlns="http://www.w3.org/2000/svg" width="560" height="120" viewBox="0 0 560 120" role="img" aria-label="StudyDesk">
+    save(f"logo-{name}.svg", f'''<svg xmlns="http://www.w3.org/2000/svg" width="396" height="120" viewBox="0 0 396 120" role="img" aria-label="StudyDesk">
 <style>
   .w{{font:700 46px {SANS};letter-spacing:-1.6px;fill:{ink}}}
   .s{{font:500 16px {SANS};fill:{sub}}}
