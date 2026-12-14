@@ -31,13 +31,32 @@ SECRET_KEY = os.environ.get(
 )
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DJANGO_DEBUG', 'True') == 'True'
+# Off unless .env says DJANGO_DEBUG=True, so a live site never shows debug pages by accident.
+DEBUG = os.environ.get('DJANGO_DEBUG', 'False') == 'True'
+
+if not DEBUG and SECRET_KEY.startswith('django-insecure-'):
+    from django.core.exceptions import ImproperlyConfigured
+    raise ImproperlyConfigured(
+        "Set DJANGO_SECRET_KEY in your .env file before running with DJANGO_DEBUG=False."
+    )
 
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get('DJANGO_ALLOWED_HOSTS', '127.0.0.1,localhost').split(',')
     if host.strip()
 ]
+
+# Full addresses of the live site, for example https://studydesk.pythonanywhere.com
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',')
+    if origin.strip()
+]
+
+# On the live site (debug off) the log-in and form cookies are only ever sent over HTTPS.
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+SESSION_COOKIE_HTTPONLY = True
 
 
 # Application definition
@@ -144,6 +163,10 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
 
 STATIC_URL = 'static/'
+
+# Where "python manage.py collectstatic" gathers the styles and scripts for the live site.
+# On PythonAnywhere, map the URL /static/ to this folder in the Web tab.
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
