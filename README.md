@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
-  <img src="docs/assets/logo-light.svg" alt="StudyDesk" width="460">
+  <img src="docs/assets/logo-light.svg" alt="StudyDesk" width="400">
 </picture>
 
 <p><b>A study planner for university students.</b><br>
@@ -205,10 +205,40 @@ Every secret lives in `.env` next to `manage.py`. It is listed in `.gitignore` a
 | Setting | Meaning |
 |---|---|
 | `DJANGO_SECRET_KEY` | Required on any live site. A long random string. Make one with `python -c "import secrets; print(secrets.token_urlsafe(50))"`. |
-| `DJANGO_DEBUG` | `True` on your own computer, `False` on a live site. |
-| `DJANGO_ALLOWED_HOSTS` | The site's host names, for example `yourname.pythonanywhere.com`. |
+| `DJANGO_DEBUG` | `True` on your own computer. Off by default, so a live site never shows debug pages by accident. With it off, the site will not start without a real `DJANGO_SECRET_KEY`. |
+| `DJANGO_ALLOWED_HOSTS` | The site's host names, for example `studydesk.pythonanywhere.com`. |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | Live site only: its full address, for example `https://studydesk.pythonanywhere.com`. |
 | `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | A Gmail address and a Gmail [App Password](https://myaccount.google.com/apppasswords) (not your normal password), for class reminders. |
 | `GEMINI_API_KEY` | For practice quizzes. Get a free key at [aistudio.google.com](https://aistudio.google.com). On the free tier Google may use what is sent to improve its models, so avoid uploading anything sensitive. |
+
+### Deploy on PythonAnywhere
+
+1. Make a free account. Your username becomes the address, for example `studydesk.pythonanywhere.com`.
+2. In a **Bash console**:
+   ```bash
+   git clone https://github.com/YOUR-NAME/YOUR-REPO.git
+   cd YOUR-REPO
+   python3.13 -m venv venv
+   source venv/bin/activate
+   pip install -r requirements.txt
+   nano .env          # DJANGO_SECRET_KEY, DJANGO_DEBUG=False, DJANGO_ALLOWED_HOSTS, DJANGO_CSRF_TRUSTED_ORIGINS, email and Gemini keys
+   python manage.py migrate
+   python manage.py collectstatic
+   ```
+3. **Web** tab: **Add a new web app**, **Manual configuration**, Python 3.13. Set **Source code** and **Virtualenv** to the project and `venv` folders, map the URL `/static/` to the `staticfiles` folder, and turn on **Force HTTPS**. Do **not** add a mapping for `/media/`: files must go through the owner check.
+4. In the **WSGI configuration file**, replace everything with:
+   ```python
+   import os, sys
+   path = "/home/YOUR-USERNAME/YOUR-REPO"
+   if path not in sys.path:
+       sys.path.insert(0, path)
+   os.environ["DJANGO_SETTINGS_MODULE"] = "study_management.settings"
+   from django.core.wsgi import get_wsgi_application
+   application = get_wsgi_application()
+   ```
+5. Press **Reload** and open your address. Start with this fresh database; never upload your local `db.sqlite3`.
+
+On the free plan, class reminders cannot run (they need a task every minute), and quizzes only work if Google's Gemini service is on PythonAnywhere's list of allowed sites.
 
 ### Security notes
 
@@ -220,6 +250,7 @@ Every secret lives in `.env` next to `manage.py`. It is listed in `.gitignore` a
 - **Changes only happen through forms with CSRF protection.** Deleting, ticking off goals and logging out only work by POST, so a link on another website cannot do any of them.
 - **After log-in** you are sent back to the page you wanted, but only if it is a page on this site.
 - **Pages cannot be shown inside another website's frame** (`X-Frame-Options: DENY`).
+- **On the live site, the log-in and form cookies are only sent over HTTPS**, and requests for any web address not in `DJANGO_ALLOWED_HOSTS` are refused.
 
 ### Known limits
 
